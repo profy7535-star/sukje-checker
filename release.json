@@ -1,12 +1,12 @@
 {
-  "tag": "v2026.12.28.6",
-  "previous": "v2026.12.28.5",
-  "fingerprint": "abdd5dfd4fa0d809f30cb725341050d5a7a79829028a8433253c77af000a293e",
-  "blob": "0254be3b1b84f9d82178437460066a5fc068bc58",
-  "sha256": "45fd8e05da54eda11e5d49a9ec3fa7ab8d11f92de01ab0542236de4bdbdffd46",
-  "exe": "82f26e95e403f76b0601f5f89e26df2c724af680062d53cc702c33efabe1482a",
+  "tag": "v2026.12.28.7",
+  "previous": "v2026.12.28.6",
+  "fingerprint": "e5ac338acf84f0a1637b0ee5dbadefbfcb31c734d7b085f19b2abc99282e15cc",
+  "blob": "a9b5b1a3ac042fd9ae8043451618ef1497648908",
+  "sha256": "8f1c3a9fe3c249e6d91867703824bb94ca4a0bec85909689f7a2255e882e44d1",
+  "exe": "950d4549d4bcbc4f420903ce21d0f860050b565a36f44299373899216d57878e",
   "games": 6,
   "tasks": 50,
   "extras": 2,
-  "changes": "게임 카드의 스태미나 옆에 1회 알림을 추가했습니다. 계정별로 목표 수량과 받을 곳(PC·휴대폰)을 설정하면 체커 실행 중 목표에 도달했을 때 한 번만 알리고 해제됩니다."
+  "changes": "PIP 표시 방식을 단축키로 토글하거나 누르는 동안만 표시하도록 선택할 수 있습니다. 토글 모드에서 단축키와 방향키로 스크롤하면 창이 열린 상태로 유지됩니다. PIP를 숨겼을 때의 완료 알림 문구도 수정했습니다."
 }
