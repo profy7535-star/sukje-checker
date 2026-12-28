@@ -2,6 +2,8 @@
 
 Windows 10·11 64비트에서 게임별 숙제와 스태미나, 추가 자원을 관리합니다.
 
+몇 가지 게임의 기본 템플릿이 제공됩니다. 필요 없는 게임은 삭제하고 필요한 게임을 추가하여 사용해 주세요.
+
 [최신 릴리스 페이지](https://github.com/profy7535-star/sukje-checker/releases/latest) 아래 Assets에서 `sukje-checker.zip`을 받으세요.
 
 ## 처음 설치할 때
