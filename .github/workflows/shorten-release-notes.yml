@@ -1,0 +1,33 @@
+name: Shorten release notes
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/shorten-release-notes.yml]
+permissions:
+  contents: write
+jobs:
+  notes:
+    if: github.repository == 'profy7535-star/sukje-checker' && github.actor == 'profy7535-star' && github.event.before == 'a1049fbdfdfae63bffd8e8cf7f26c96b94f105a8'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Edit only the reviewed release sentences
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import json, os, subprocess
+          def api(path, body=None):
+              args=['gh','api','repos/'+os.environ['GITHUB_REPOSITORY']+'/releases/'+path]
+              if body is not None: args.extend(['--method','PATCH','--input','-'])
+              return json.loads(subprocess.check_output(args, input=json.dumps({'body':body}).encode() if body is not None else None))
+          changes={"v2026.12.29.2":["인식 상한 별도 지정 옆에 설정 예시를 담은 도움말을 추가했습니다.","일부 설정의 도움말을 개선했습니다."],"v2026.12.29":[" 자동 조건 표시 문구를 정리했습니다.",""],"v2026.12.28.7":[" PIP를 숨겼을 때의 완료 알림 문구도 수정했습니다.",""]}
+          for tag,(old,new) in changes.items():
+              item=api('tags/'+tag)
+              assert item['tag_name']==tag and not item['draft']
+              original=item['body']
+              assert original.count(old)==1
+              wanted=original.replace(old,new)
+              updated=api(str(item['id']),wanted)
+              assert updated['body']==wanted
+              print(tag, 'verified')
