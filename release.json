@@ -1,12 +1,12 @@
 {
-  "tag": "v2026.12.28.9",
-  "previous": "v2026.12.28.8",
-  "fingerprint": "91ac1958c1d98275b2a1a15a27be0094607ab910cc5fe18fd00f877f73735857",
-  "blob": "2ce5cf431f9a47e14907f8914ce97245fe4fba61",
-  "sha256": "ab79252bcee8d7bdb4734db6eb4e5b6ffb4ab8a60e5a66b31031f392e7cf3cf8",
-  "exe": "2ba4ca8a5d4ea5b74e402dac14e4b9cd4b9c233a612175ea8fecc97c762e9ed2",
+  "tag": "v2026.12.28.10",
+  "previous": "v2026.12.28.9",
+  "fingerprint": "57db359eab9d1edca2692eee3aaf2d523af84a3dd9cb7553dc7ef6b8368bbc0a",
+  "blob": "ee58276b84a87834d58117992535895185b1bb93",
+  "sha256": "650ed4f316bdcf65539555f3dd750227e70c60aaba264d43cd9496674f24bc7b",
+  "exe": "0a5aa28fa4dfccb6a5393cb15c52edf611f1bc382afc027e214061eea1e2e4c6",
   "games": 6,
   "tasks": 50,
   "extras": 2,
-  "changes": "PIP 설정에서 왼쪽에 Ctrl, Alt, Shift 중 하나를 고르고 오른쪽에 표시 키를 지정하세요. 기본값은 Ctrl + F11입니다. 스크롤은 표시 키 없이 선택한 보조키와 ↑ 또는 ↓만 누르면 됩니다."
+  "changes": "PIP 설정에서 너비를 조절하면 미리보기의 글자와 행 간격도 실제 표시 비율에 맞춰 즉시 바뀝니다. 위치·크기 조절과 기본값 복원 결과도 바로 확인할 수 있습니다."
 }
