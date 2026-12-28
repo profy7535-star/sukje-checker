@@ -1,12 +1,12 @@
 {
-  "tag": "v2026.12.28.2",
-  "previous": "v2026.12.28.1",
-  "fingerprint": "7d1a2faa5b062c5e1b0ac5ad0f77e19f8dece3f3fed37b5d5887b3c137ce03df",
-  "blob": "0d267229d1438573493b199bf956d741cbdceeea",
-  "sha256": "780ed8782be9403508aab065f007abfe4123618a82ebb99ec331be8d5a76b9a7",
-  "exe": "2a4729277092c2f6a8ab34aa55f7d321a70467980bd24dca8300f88e851c310a",
+  "tag": "v2026.12.28.3",
+  "previous": "v2026.12.28.2",
+  "fingerprint": "15fde6e78f466e8d186aa7e520b257393af9e1e9713a49ffcb7a7a505b50e28f",
+  "blob": "66ca4273b2dfd3c7febf77b65fffecb2215ffd0f",
+  "sha256": "7007f29b6ca437b935e2f95ea2beb2228566d73ce00a7c0bbcf0a42855f0d7b8",
+  "exe": "21a1f3b13799bcca1c1163f2166dfe5b0ac18e739f1fcbe537adbe23586487aa",
   "games": 6,
   "tasks": 49,
   "extras": 2,
-  "changes": "편집 → 숙제 탭에서 ☰ 손잡이를 끌어 같은 주기 안의 순서를 바꾸고 저장할 수 있습니다. 접힌 카드에서 「오늘 숙제 끝」이 굵게 표시됩니다. 이환 주간보스 인식 조건과 추가 숙제 설정을 반영했습니다."
+  "changes": "숙제별 스태미나 소모 선행 조건을 추가했습니다. 일일 기준을 채우면 진행 가능으로 표시하고 화면 인식을 시작합니다. 직접 체크는 언제든 가능합니다. 게임 카드, 다중계정 모아보기와 휴대폰에서 진행 상황을 확인할 수 있습니다. 기존 자동 완료 설정은 유지됩니다."
 }
