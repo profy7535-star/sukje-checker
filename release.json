@@ -1,12 +1,12 @@
 {
-  "tag": "v2026.12.28.8",
-  "previous": "v2026.12.28.7",
-  "fingerprint": "a1b715f3c7ea755ac8eea91fa5ab5b238a92c8cfebd154dac00cf2fe7f92d6e5",
-  "blob": "de2692281c0a03f175c7fb310d58d1c48bc41536",
-  "sha256": "5b357950cc832fa35f87d60b78a91b6f904d5564160ca26de15617808cfd6e78",
-  "exe": "c611a184fb97b954e4304f64e1b0d858bf2b59471578b853a8cf2032bc940d16",
+  "tag": "v2026.12.28.9",
+  "previous": "v2026.12.28.8",
+  "fingerprint": "91ac1958c1d98275b2a1a15a27be0094607ab910cc5fe18fd00f877f73735857",
+  "blob": "2ce5cf431f9a47e14907f8914ce97245fe4fba61",
+  "sha256": "ab79252bcee8d7bdb4734db6eb4e5b6ffb4ab8a60e5a66b31031f392e7cf3cf8",
+  "exe": "2ba4ca8a5d4ea5b74e402dac14e4b9cd4b9c233a612175ea8fecc97c762e9ed2",
   "games": 6,
   "tasks": 50,
   "extras": 2,
-  "changes": "게임이 앞에 있을 때 PIP 토글 단축키를 Windows에 등록해 짧게 누른 입력을 처리합니다. 인식할 게임 창이 정해지면 숫자 인식이 끝나기 전에도 PIP를 열 수 있습니다."
+  "changes": "PIP 설정에서 왼쪽에 Ctrl, Alt, Shift 중 하나를 고르고 오른쪽에 표시 키를 지정하세요. 기본값은 Ctrl + F11입니다. 스크롤은 표시 키 없이 선택한 보조키와 ↑ 또는 ↓만 누르면 됩니다."
 }
