@@ -1,4 +1,4 @@
-<img width="773" height="395" alt="image" src="https://github.com/user-attachments/assets/01b38829-e197-4713-a208-2e85e26e757e" /># 숙제체커
+# 숙제체커
 
 Windows 10·11 64비트에서 게임별 숙제와 스태미나, 추가 자원을 관리합니다.
 
