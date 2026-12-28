@@ -58,7 +58,7 @@ jobs:
           notes = f"""Windows 10·11 64비트용입니다. 아래 Assets에서 `sukje-checker.zip`을 받으세요.
 
           - 기존 사용자는 트레이에서 종료하고 백업한 뒤 ZIP의 `숙제체커.exe`만 교체하세요. 기존 `data` 폴더는 덮어쓰지 마세요.
-          - 신규 사용자는 새 폴더에 ZIP을 모두 풀고 `숙제체커.exe`를 실행하세요. 게임 {m['games']}종의 숙제 {m['tasks']}개, 추가 자원 {m['extras']}개 설정이 포함됩니다.
+          - 신규 사용자는 새 폴더에 ZIP을 모두 풀고 `숙제체커.exe`를 실행하세요.
           - 개인 기록, 메모, 리딤 코드와 휴대폰 연결 정보는 제외했습니다.
 
           ## 변경 사항
@@ -70,7 +70,7 @@ jobs:
           <!-- inputs {m['fingerprint']} -->"""
           pathlib.Path('notes.md').write_text(notes)
           PY
-          gh release create "$tag" sukje-checker.zip --target "$GITHUB_SHA" --latest --title "숙제체커 $tag · 설정 포함판" --notes-file notes.md
+          gh release create "$tag" sukje-checker.zip --target "$GITHUB_SHA" --latest --title "숙제체커 $tag" --notes-file notes.md
       - name: Verify both public download links without credentials
         shell: bash
         run: |

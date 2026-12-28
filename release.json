@@ -1,12 +1,12 @@
 {
-  "tag": "v2026.12.28.3",
-  "previous": "v2026.12.28.2",
-  "fingerprint": "15fde6e78f466e8d186aa7e520b257393af9e1e9713a49ffcb7a7a505b50e28f",
-  "blob": "66ca4273b2dfd3c7febf77b65fffecb2215ffd0f",
-  "sha256": "7007f29b6ca437b935e2f95ea2beb2228566d73ce00a7c0bbcf0a42855f0d7b8",
-  "exe": "21a1f3b13799bcca1c1163f2166dfe5b0ac18e739f1fcbe537adbe23586487aa",
+  "tag": "v2026.12.28.4",
+  "previous": "v2026.12.28.3",
+  "fingerprint": "c8452701a72f2e348806e75bc8fe9e6655a7cfd78f0f12298e0d5652793221a0",
+  "blob": "5a6eb30d9e306a9ad77297453cdfdd7914e2a8db",
+  "sha256": "c69dbdd833f344b4752bf535a8b25ce8755d13099cb1595b70abb9f1fbea86f2",
+  "exe": "81780f1f5745005f066b68538fbfe5edba9aa02e5881c4b8471676fe1e81f879",
   "games": 6,
   "tasks": 49,
   "extras": 2,
-  "changes": "숙제별 스태미나 소모 선행 조건을 추가했습니다. 일일 기준을 채우면 진행 가능으로 표시하고 화면 인식을 시작합니다. 직접 체크는 언제든 가능합니다. 게임 카드, 다중계정 모아보기와 휴대폰에서 진행 상황을 확인할 수 있습니다. 기존 자동 완료 설정은 유지됩니다."
+  "changes": "게임 화면 위에 남은 숙제와 스태미나를 표시하는 PIP를 추가했습니다. 메인 창 또는 트레이에서 투명도를 바꾸고 직접 끌어서 위치와 크기를 조절할 수 있습니다. 계속 표시하거나 Ctrl + Shift + F8을 누르는 동안만 표시할 수 있으며, 완료 알림을 선택할 수 있습니다."
 }
