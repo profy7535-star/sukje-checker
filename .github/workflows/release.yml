@@ -1,0 +1,98 @@
+name: Publish and verify Sukje Checker
+on:
+  push:
+    branches: [main]
+    paths: [release.json]
+permissions:
+  contents: write
+concurrency:
+  group: sukje-public-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'profy7535-star/sukje-checker' && github.actor == 'profy7535-star'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Validate the tested Windows package and publish once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/contents/release.json?ref=$GITHUB_SHA" --jq .content | base64 -d > release.json
+          tag=$(jq -er .tag release.json)
+          blob=$(jq -er .blob release.json)
+          [[ "$tag" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}(\.[0-9]+)?$ && "$blob" =~ ^[a-f0-9]{40}$ ]]
+          gh api "repos/$GH_REPO/releases/latest" > latest.json
+          current=$(jq -er .tag_name latest.json)
+          if [[ "$current" == "$tag" ]]; then
+            echo "Already published. Verifying only."
+            exit 0
+          fi
+          [[ "$current" == "$(jq -er .previous release.json)" ]]
+          [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
+          gh api "repos/$GH_REPO/git/blobs/$blob" --jq .content | base64 -d > sukje-checker.zip
+          python3 - <<'PY'
+          import hashlib, json, zipfile, pathlib, re
+          m = json.load(open('release.json'))
+          latest = json.load(open('latest.json'))
+          package = pathlib.Path('sukje-checker.zip')
+          digest = hashlib.sha256(package.read_bytes()).hexdigest()
+          assert digest == m['sha256']
+          assert all(a.get('digest') != 'sha256:' + digest for a in latest['assets'])
+          assert re.fullmatch('[0-9a-f]{64}', m['fingerprint'])
+          assert m['fingerprint'] not in latest['body']
+          with zipfile.ZipFile(package) as z:
+              assert len(z.namelist()) == 4 and set(z.namelist()) == {'숙제체커.exe','data/games.json','README.md','도움말.txt'}
+              assert z.testzip() is None
+              assert hashlib.sha256(z.read('숙제체커.exe')).hexdigest() == m['exe']
+              def safe(obj):
+                  assert not set(k.lower() for k in obj).intersection('memo done seenat readat accountcount activeaccounts redeemed used settings state push topic token bind password uid met byhand toasted'.split())
+                  return obj
+              games = json.loads(z.read('data/games.json'), object_hook=safe)
+              assert len(games) == m['games']
+              assert sum(len(g['Tasks']) for g in games) == m['tasks']
+              assert sum(len(g['Extras']) for g in games) == m['extras']
+          notes = f"""Windows 10·11 64비트용입니다. 아래 Assets에서 `sukje-checker.zip`을 받으세요.
+
+          - 기존 사용자는 트레이에서 종료하고 백업한 뒤 ZIP의 `숙제체커.exe`만 교체하세요. 기존 `data` 폴더는 덮어쓰지 마세요.
+          - 신규 사용자는 새 폴더에 ZIP을 모두 풀고 `숙제체커.exe`를 실행하세요. 게임 {m['games']}종의 숙제 {m['tasks']}개, 추가 자원 {m['extras']}개 설정이 포함됩니다.
+          - 개인 기록, 메모, 리딤 코드와 휴대폰 연결 정보는 제외했습니다.
+
+          ## 변경 사항
+
+          {m['changes']}
+
+          ZIP SHA-256 `{digest}`
+
+          <!-- inputs {m['fingerprint']} -->"""
+          pathlib.Path('notes.md').write_text(notes)
+          PY
+          gh release create "$tag" sukje-checker.zip --target "$GITHUB_SHA" --latest --title "숙제체커 $tag · 설정 포함판" --notes-file notes.md
+      - name: Verify both public download links without credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=https://github.com/profy7535-star/sukje-checker/releases
+          tag=$(jq -er .tag release.json)
+          expected=$(jq -er .sha256 release.json)
+          curl -qfsSL --retry 3 -o /dev/null "$base/tag/$tag"
+          for url in "download/$tag" latest/download; do
+            for i in 1 2 3 4 5; do
+              curl -qfsSL --retry 2 -o check.zip "$base/$url/sukje-checker.zip"
+              actual=$(sha256sum check.zip | cut -d' ' -f1)
+              if [[ "$actual" == "$expected" ]]; then break; fi
+              sleep 5
+            done
+            [[ "$actual" == "$expected" ]]
+            echo "$url ZIP SHA-256 $actual"
+          done
+          python3 - <<'PY'
+          import hashlib, json, zipfile
+          with zipfile.ZipFile('check.zip') as z:
+              exe = hashlib.sha256(z.read('숙제체커.exe')).hexdigest()
+              assert exe == json.load(open('release.json'))['exe']
+              print('EXE SHA-256', exe)
+          PY

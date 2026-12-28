@@ -1,0 +1,12 @@
+{
+  "tag": "v2026.12.28.2",
+  "previous": "v2026.12.28.1",
+  "fingerprint": "7d1a2faa5b062c5e1b0ac5ad0f77e19f8dece3f3fed37b5d5887b3c137ce03df",
+  "blob": "0d267229d1438573493b199bf956d741cbdceeea",
+  "sha256": "780ed8782be9403508aab065f007abfe4123618a82ebb99ec331be8d5a76b9a7",
+  "exe": "2a4729277092c2f6a8ab34aa55f7d321a70467980bd24dca8300f88e851c310a",
+  "games": 6,
+  "tasks": 49,
+  "extras": 2,
+  "changes": "편집 → 숙제 탭에서 ☰ 손잡이를 끌어 같은 주기 안의 순서를 바꾸고 저장할 수 있습니다. 접힌 카드에서 「오늘 숙제 끝」이 굵게 표시됩니다. 이환 주간보스 인식 조건과 추가 숙제 설정을 반영했습니다."
+}
