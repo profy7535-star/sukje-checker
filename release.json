@@ -1,12 +1,12 @@
 {
-  "tag": "v2026.12.28.7",
-  "previous": "v2026.12.28.6",
-  "fingerprint": "e5ac338acf84f0a1637b0ee5dbadefbfcb31c734d7b085f19b2abc99282e15cc",
-  "blob": "a9b5b1a3ac042fd9ae8043451618ef1497648908",
-  "sha256": "8f1c3a9fe3c249e6d91867703824bb94ca4a0bec85909689f7a2255e882e44d1",
-  "exe": "950d4549d4bcbc4f420903ce21d0f860050b565a36f44299373899216d57878e",
+  "tag": "v2026.12.28.8",
+  "previous": "v2026.12.28.7",
+  "fingerprint": "a1b715f3c7ea755ac8eea91fa5ab5b238a92c8cfebd154dac00cf2fe7f92d6e5",
+  "blob": "de2692281c0a03f175c7fb310d58d1c48bc41536",
+  "sha256": "5b357950cc832fa35f87d60b78a91b6f904d5564160ca26de15617808cfd6e78",
+  "exe": "c611a184fb97b954e4304f64e1b0d858bf2b59471578b853a8cf2032bc940d16",
   "games": 6,
   "tasks": 50,
   "extras": 2,
-  "changes": "PIP 표시 방식을 단축키로 토글하거나 누르는 동안만 표시하도록 선택할 수 있습니다. 토글 모드에서 단축키와 방향키로 스크롤하면 창이 열린 상태로 유지됩니다. PIP를 숨겼을 때의 완료 알림 문구도 수정했습니다."
+  "changes": "게임이 앞에 있을 때 PIP 토글 단축키를 Windows에 등록해 짧게 누른 입력을 처리합니다. 인식할 게임 창이 정해지면 숫자 인식이 끝나기 전에도 PIP를 열 수 있습니다."
 }
