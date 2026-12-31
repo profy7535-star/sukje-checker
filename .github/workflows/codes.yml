@@ -1,0 +1,27 @@
+name: Check public code sources
+on:
+  push:
+    paths: [.github/workflows/codes.yml]
+    branches: [main]
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - shell: python
+        run: |
+          import urllib.request as u,re
+          for site,path in [('www.pickupcal.com','/'),('www.pickupcal.com','/sitemap.xml'),('www.pickupcal.com','/events/910704/'),('couponquest.net','/games/exilium'),('gametory.kr','/coupon/girls-frontline-2/'),('promiliatools.com','/ko/codes/')]:
+              try:
+                  def get(p):
+                      return u.urlopen(u.Request('https://'+site+p,headers={'User-Agent':'SukjeChecker/1.0 (+https://github.com/profy7535-star/sukje-checker)'}),timeout=10).read(3000000).decode(errors='replace')
+                  try: print('RESULT robots',site,get('/robots.txt')[:350].replace('\n',' '))
+                  except: pass
+                  h=get(path)
+                  print('RESULT',site,path,len(h),len(re.findall('/events/',h)),h[:140].replace('\n',' '))
+                  for key in ['SNOWYTEAPARTY26','2STH8BNCKL','사용 가능한 쿠폰','리딤코드','한국 서버','/events/']:
+                      p=h.find(key)
+                      if p>=0: print('RESULT',key,h[max(0,p-100):p+250].replace('\n',' '))
+                  print('RESULT assets',re.findall(r'<script[^>]*src="([^"]+)"',h)[:5])
+              except Exception as e: print('RESULT',site,str(e))
