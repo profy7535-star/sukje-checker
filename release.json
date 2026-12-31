@@ -1,12 +1,12 @@
 {
-  "tag": "v2027.01.01",
-  "previous": "v2026.12.31",
-  "fingerprint": "a7e897b8e0b72c1c85e344aa3511d88b5ff272d1abaf74ecb4f1886f239b0344",
-  "blob": "2ee49e30d5d2df17b692d5f2ae2cd29f9797db21",
-  "sha256": "5eafd845912aba3a452e1ca70343f7d173537eb45e3b3c38fb2026ae18d3ed85",
-  "exe": "4d7ec9aaffb44f8ffd45b2db2d5b8c831929c4f9f9f6431e5cbb38a16b0377aa",
+  "tag": "v2027.01.01.1",
+  "previous": "v2027.01.01",
+  "fingerprint": "5769425257f95593ef4eb52cc3bd63b08d84aa9f031cb66e3d8e6562d86d7199",
+  "blob": "201e90a0bfc4bb27f035ce9883ae95610733e310",
+  "sha256": "1882e54c575f1235ffbf97d0df90aedd95f086593a83daf4aee98c96b739f23c",
+  "exe": "39e5a23b9ac681adcd36c791b8259c08bfeb4db047ad67179544f76dfc7fafd8",
   "games": 6,
   "tasks": 56,
   "extras": 2,
-  "changes": "게임 추가·편집의 리딤 코드 탭에서 자동 수집할 게임을 검색하고 수집처를 선택할 수 있습니다. 수집 테스트로 등록 전에 공개 목록의 코드를 확인할 수 있습니다. 지원 게임 목록은 프로그램 업데이트 없이 갱신됩니다."
+  "changes": "새 리딤 코드가 수집되면 메인 버튼과 해당 게임 탭에 빨간 느낌표가 표시됩니다. 게임별로 코드를 확인하면 표시가 사라집니다."
 }
