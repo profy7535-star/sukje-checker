@@ -27,7 +27,7 @@ jobs:
               req=u.Request(url,headers={'User-Agent':'SukjeChecker/1.0 (+https://github.com/profy7535-star/sukje-checker)'})
               with u.urlopen(req,timeout=12) as r:
                   assert r.geturl().split('/')[2]==url.split('/')[2]
-                  return r.read(8000000).decode('utf-8')
+                  return r.read(8000000).decode('utf-8','replace')
           def stamp(s):
               if not s: return 0
               return int(dt.datetime.fromisoformat(s).replace(tzinfo=KST).timestamp())
@@ -119,6 +119,9 @@ jobs:
               prev={}
           stamps=prev.get('Checked',{})
           byslug={s:g for g,(s,t) in games.items() if s}
+          retry=prev.get('Retry',{})
+          checked=prev.get('Fetched',{})
+          pending=set()
           queue=[]
           def norm(s): return re.sub(r'\W','',s).lower()
           lookup={norm(t):g for g,t in names.items()}
@@ -135,30 +138,39 @@ jobs:
               sources.setdefault(g,set()).add('quest')
               date=re.search(r'최근 업데이트\s*(\d{4}-\d\d-\d\d \d\d:\d\d)',clean(directory[m.end():m.end()+1200])+' ')
               version=date[1] if date else 'unknown'
-              if g in legacy or stamps.get(slug)!=version: queue.append((g in legacy,version,slug,g,title))
+              last=checked.get(slug,0)
+              if not last or stamps.get(slug)!=version: pending.add(g)
+              if g in legacy or (now>=retry.get(slug,0) and (stamps.get(slug)!=version or now-last>86400*(2 if version=='unknown' else 7))):
+                  priority=4 if g in legacy else 3 if g.startswith('p-') or (version!='unknown' and stamps.get(slug)!=version) else 2 if not last else 1
+                  queue.append((priority,version,slug,g,title))
           print('RESULT directory',len(found),len(names),len(queue),sum(x[1]!='unknown' for x in queue),list(names.items())[:15])
           if len(found)<100: raise RuntimeError('Directory incomplete')
-          if 'exilium' not in found: queue.append((True,'unknown','exilium','gf2','소녀전선2'))
+          if 'exilium' not in found: queue.append((4,'unknown','exilium','gf2','소녀전선2'))
           refreshed=set()
           for default,version,slug,g,title in sorted(queue,reverse=True)[:65]:
               try:
                   quest(g,slug,title)
                   stamps[slug]=version
+                  checked[slug]=now
+                  retry.pop(slug,None)
+                  pending.discard(g)
                   refreshed.add('https://couponquest.net/games/'+slug)
-              except Exception: errors.append(slug)
+              except Exception as e:
+                  retry[slug]=now+86400
+                  errors.append((slug,type(e).__name__))
               time.sleep(.6)
               if time.time()-now>235: break
           for x in prev.get('Items',[]):
               if x['Game'] not in names or x['Source'] in refreshed: continue
               if 'couponquest.net/' in x['Source'] or errors:
-                  if not x['Expires'] or x['Expires']>now:
+                  if (not x['Expires'] and now-checked.get(x['Source'].split('/')[-1],now)<10*86400) or x['Expires']>now:
                       out.setdefault((x['Game'],x['Code'].upper(),x['Source']),x)
-          catalog=dict(Games=[dict(Id=g,Name=t,Sources=sorted(sources[g])) for g,t in sorted(names.items()) if sources[g]],Items=[out[k] for k in sorted(out)],Checked=stamps)
+          catalog=dict(Games=[dict(Id=g,Name=t,Pending=g in pending,Sources=sorted(sources[g])) for g,t in sorted(names.items()) if sources[g]],Items=[out[k] for k in sorted(out)],Checked=stamps,Retry=retry,Fetched=checked)
           with open('catalog.json','w') as f: json.dump(catalog,f,ensure_ascii=False,separators=(',',':'),sort_keys=True)
           print('RESULT catalog',len(catalog['Games']),len(out),len(stamps),errors[:10])
           out={k:x for k,x in out.items() if x['Game'] in legacy and ('couponquest.net/' not in x['Source'] or x['Game']=='gf2')}
           if errors: print('::warning::Incomplete source check. Previous codes retained for unavailable sources.')
-          if len(errors)>=55: raise RuntimeError('Sources unavailable')
+          if len(errors)>=55 or len(names)<len(prev.get('Games',[]))*.85: raise RuntimeError('Sources unavailable')
           with open('next.json','w') as f: json.dump(dict(items=list(out.values()),errors=errors),f)
       - name: Publish changed codes only
         env:
