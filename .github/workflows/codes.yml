@@ -27,15 +27,20 @@ jobs:
               req=u.Request(url,headers={'User-Agent':'SukjeChecker/1.0 (+https://github.com/profy7535-star/sukje-checker)'})
               with u.urlopen(req,timeout=12) as r:
                   assert r.geturl().split('/')[2]==url.split('/')[2]
-                  return r.read(2000000).decode('utf-8')
+                  return r.read(8000000).decode('utf-8')
           def stamp(s):
               if not s: return 0
               return int(dt.datetime.fromisoformat(s).replace(tzinfo=KST).timestamp())
           def add(game,code,end,url,start=0):
               if not re.fullmatch('[A-Za-z0-9_-]{5,40}',code) or not re.search('[A-Za-z]',code): return
               if start>now or (end and end<=now): return
-              out[(game,code.upper())]=dict(Game=game,Code=code,Expires=end,Source=url)
+              out[(game,code.upper(),url)]=dict(Game=game,Code=code,Expires=end,Source=url)
           games={'gf2':('exilium','소녀전선2'),'bluearchive':('blue-archive','블루 아카이브'),'wuwa':('wutheringwaves','명조'),'silver':('google-10','실버 팰리스'),'nte':('neverness-to-everness','이환'),'azur':('azurpromilia','아주르 프로밀리아')}
+          legacy=set(games)
+          names={g:t for g,(_,t) in games.items()}
+          sources={g:set() for g in games}
+          sources['azur'].add('promilia')
+          def clean(s): return ' '.join(html.unescape(re.sub('<[^>]*>','',s)).split())[:90]
           def date_ok(desc):
               m=re.search(r'(\d{4}-\d\d-\d\d) 게시',desc)
               return m and 0<=now-stamp(m[1])<21*86400
@@ -68,9 +73,21 @@ jobs:
           def calendar():
               host='https://www.pickupcal.com'
               links=set()
-              for path in ['/games/bluearchive/','/games/nte/','/games/wuthering/','/games/azurpromilia/','/games/silverpalace/']:
+              ids=dict(bluearchive='bluearchive',nte='nte',wuthering='wuwa',azurpromilia='azur',silverpalace='silver')
+              try:
+                  paths=set(re.findall(r'/games/([a-z0-9-]+)/</loc>',get(host+'/sitemap.xml')))
+              except Exception: paths=set()
+              for slug in sorted(set(ids)|paths)[:60]:
+                  path='/games/'+slug+'/'
                   try:
                       page=get(host+path)
+                      g=ids.get(slug,'p-'+slug)
+                      if g not in names:
+                          title=clean(re.search('<h1[^>]*>(.*?)</h1>',page,re.S)[1]).split(' 픽업')[0]
+                          assert title
+                          games[g]=('',title)
+                          names[g]=title
+                      sources.setdefault(g,set()).add('pickup')
                       refs=re.findall(r'href="(/events/\d+/)"[^>]*>\s*([a-zA-Z0-9_-]{5,40})\s*</a>',page)
                       assert '한국(KR)' in page and '/events/' in page
                       links.update(url for url,code in refs)
@@ -92,17 +109,56 @@ jobs:
                           break
                   except Exception: errors.append(path)
                   time.sleep(.45)
-          for g,args in games.items():
-              if g!='gf2': continue
-              try: quest(g,*args)
-              except Exception as e: errors.append(g)
-              time.sleep(.5)
           for fn in [kr,calendar]:
               try: fn()
               except Exception: errors.append(fn.__name__)
-          print('RESULT final',list(out),errors)
+          try:
+              prev=json.loads(get('https://raw.githubusercontent.com/profy7535-star/sukje-checker/main/catalog.json'))
+          except u.HTTPError as ex:
+              if ex.code!=404: raise
+              prev={}
+          stamps=prev.get('Checked',{})
+          byslug={s:g for g,(s,t) in games.items() if s}
+          queue=[]
+          def norm(s): return re.sub(r'\W','',s).lower()
+          lookup={norm(t):g for g,t in names.items()}
+          directory=get('https://couponquest.net/games')
+          entries=list(re.finditer(r'href="/games/([a-z0-9-]+)"[^>]*>(.*?)</a>',directory,re.S))
+          found=set()
+          for m in entries:
+              slug=m[1]; title=clean(m[2])
+              if not title or title=='상세 보기' or slug in found: continue
+              found.add(slug)
+              g=byslug.get(slug) or lookup.get(norm(title),'q-'+slug)
+              if g=='azur': continue
+              names.setdefault(g,title)
+              sources.setdefault(g,set()).add('quest')
+              date=re.search(r'최근 업데이트\s*(\d{4}-\d\d-\d\d \d\d:\d\d)',clean(directory[m.end():m.end()+1200])+' ')
+              version=date[1] if date else 'unknown'
+              if g in legacy or stamps.get(slug)!=version: queue.append((g in legacy,version,slug,g,title))
+          print('RESULT directory',len(found),len(names),len(queue),sum(x[1]!='unknown' for x in queue),list(names.items())[:15])
+          if len(found)<100: raise RuntimeError('Directory incomplete')
+          if 'exilium' not in found: queue.append((True,'unknown','exilium','gf2','소녀전선2'))
+          refreshed=set()
+          for default,version,slug,g,title in sorted(queue,reverse=True)[:65]:
+              try:
+                  quest(g,slug,title)
+                  stamps[slug]=version
+                  refreshed.add('https://couponquest.net/games/'+slug)
+              except Exception: errors.append(slug)
+              time.sleep(.6)
+              if time.time()-now>235: break
+          for x in prev.get('Items',[]):
+              if x['Game'] not in names or x['Source'] in refreshed: continue
+              if 'couponquest.net/' in x['Source'] or errors:
+                  if not x['Expires'] or x['Expires']>now:
+                      out.setdefault((x['Game'],x['Code'].upper(),x['Source']),x)
+          catalog=dict(Games=[dict(Id=g,Name=t,Sources=sorted(sources[g])) for g,t in sorted(names.items()) if sources[g]],Items=[out[k] for k in sorted(out)],Checked=stamps)
+          with open('catalog.json','w') as f: json.dump(catalog,f,ensure_ascii=False,separators=(',',':'),sort_keys=True)
+          print('RESULT catalog',len(catalog['Games']),len(out),len(stamps),errors[:10])
+          out={k:x for k,x in out.items() if x['Game'] in legacy and ('couponquest.net/' not in x['Source'] or x['Game']=='gf2')}
           if errors: print('::warning::Incomplete source check. Previous codes retained for unavailable sources.')
-          if len(errors)>=7: raise RuntimeError('Sources unavailable')
+          if len(errors)>=55: raise RuntimeError('Sources unavailable')
           with open('next.json','w') as f: json.dump(dict(items=list(out.values()),errors=errors),f)
       - name: Publish changed codes only
         env:
@@ -134,3 +190,16 @@ jobs:
               if old: data['sha']=old['sha']
               api(data)
           print('RESULT published',len(result))
+          url=url.replace('/contents/codes.json','/contents/catalog.json')
+          try: old=api()
+          except urllib.error.HTTPError as ex:
+              if ex.code!=404: raise
+              old={}
+          payload=open('catalog.json','rb').read()
+          import hashlib
+          digest=hashlib.sha1(b'blob '+str(len(payload)).encode()+b'\0'+payload).hexdigest()
+          if digest!=old.get('sha'):
+              data=dict(message='Refresh redemption game catalog',branch='main',content=base64.b64encode(payload).decode())
+              if old: data['sha']=old['sha']
+              api(data)
+          print('RESULT catalog bytes',len(payload))
