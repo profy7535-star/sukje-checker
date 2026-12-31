@@ -1,15 +1,22 @@
-name: Check public code sources
+name: Public redemption codes
 on:
+  schedule:
+    - cron: '10 3,9,15,21 * * *' # 00:10, 06:10, 12:10, 18:10 KST
+  workflow_dispatch:
   push:
-    paths: [.github/workflows/codes.yml]
     branches: [main]
-permissions: {}
+    paths: [.github/workflows/codes.yml]
+concurrency: sukje-public-codes
+permissions:
+  contents: write
 jobs:
-  check:
+  collect:
+    if: github.repository == 'profy7535-star/sukje-checker'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 6
     steps:
-      - shell: python
+      - name: Read public KR listings
+        shell: python
         run: |
           import re, json, html, datetime as dt, time, urllib.request as u
           KST=dt.timezone(dt.timedelta(hours=9))
@@ -29,6 +36,9 @@ jobs:
               if start>now or (end and end<=now): return
               out[(game,code.upper())]=dict(Game=game,Code=code,Expires=end,Source=url)
           games={'gf2':('exilium','소녀전선2'),'bluearchive':('blue-archive','블루 아카이브'),'wuwa':('wutheringwaves','명조'),'silver':('google-10','실버 팰리스'),'nte':('neverness-to-everness','이환'),'azur':('azurpromilia','아주르 프로밀리아')}
+          def date_ok(desc):
+              m=re.search(r'(\d{4}-\d\d-\d\d) 게시',desc)
+              return m and 0<=now-stamp(m[1])<21*86400
           def quest(game,slug,title):
               url='https://couponquest.net/games/'+slug
               page=get(url)
@@ -38,14 +48,14 @@ jobs:
                   if not isinstance(obj,dict) or obj.get('@type')!='ItemList' or not obj.get('name','').startswith(title) or '사용 가능한 쿠폰' not in obj['name']: continue
                   for x in obj['itemListElement'][:30]:
                       code=x['name']; desc=x.get('description','')
-                      print('RESULT candidate',game,code[:40],desc[:75])
+                      if not re.fullmatch(r'[A-Za-z0-9_-]{5,40}',code): continue
                       if game=='azur' or re.search('일본|중국|대만|해외|개별|1회용|선착순|글로벌 전용',desc): continue
                       end=re.search(r'만료일:\s*(\d{4}-\d\d-\d\d(?: \d\d:\d\d)?)\s*까지',desc)
                       expiry=stamp(end[1]+(' 23:59' if len(end[1])==10 else ''))+60 if end else 0
                       if not expiry and '게시' in desc:
                           date=re.search(r'(\d{4}-\d\d-\d\d) 게시',desc)
                           if date and now-stamp(date[1])>30*86400: continue
-                      add(game,code,expiry,url)
+                      if expiry or date_ok(desc): add(game,code,expiry,url)
           def kr():
               url='https://promiliatools.com/ko/codes/'
               page=get(url)
@@ -57,12 +67,12 @@ jobs:
                   add('azur',a['code'],int(dt.datetime.fromisoformat(end).timestamp()) if end else 0,url)
           def calendar():
               host='https://www.pickupcal.com'
-              links=set(['/events/926711/','/events/928704/','/events/928705/','/events/928706/'])
-              for path in ['/','/games/bluearchive/','/games/nte/','/games/wuthering/','/games/azurpromilia/','/games/silverpalace/']:
+              links=set()
+              for path in ['/games/bluearchive/','/games/nte/','/games/wuthering/','/games/azurpromilia/','/games/silverpalace/']:
                   try:
                       page=get(host+path)
                       refs=re.findall(r'href="(/events/\d+/)"[^>]*>\s*([a-zA-Z0-9_-]{5,40})\s*</a>',page)
-                      print('RESULT calendar',path,refs[:12])
+                      assert '한국(KR)' in page and '/events/' in page
                       links.update(url for url,code in refs)
                   except Exception: errors.append(path)
                   time.sleep(.4)
@@ -83,6 +93,7 @@ jobs:
                   except Exception: errors.append(path)
                   time.sleep(.45)
           for g,args in games.items():
+              if g!='gf2': continue
               try: quest(g,*args)
               except Exception as e: errors.append(g)
               time.sleep(.5)
@@ -90,3 +101,36 @@ jobs:
               try: fn()
               except Exception: errors.append(fn.__name__)
           print('RESULT final',list(out),errors)
+          if errors: print('::warning::Incomplete source check. Previous codes retained for unavailable sources.')
+          if len(errors)>=7: raise RuntimeError('Sources unavailable')
+          with open('next.json','w') as f: json.dump(dict(items=list(out.values()),errors=errors),f)
+      - name: Publish changed codes only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import os,base64,json,urllib.request as u,urllib.error,time,re
+          url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/contents/codes.json'
+          def api(data=None):
+              req=u.Request(url,method='PUT' if data else 'GET',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},data=json.dumps(data).encode() if data else None)
+              with u.urlopen(req,timeout=20) as resp: return json.load(resp)
+          try: old=api()
+          except urllib.error.HTTPError as ex:
+              if ex.code!=404: raise
+              old={}
+          rows=json.load(open('next.json'))
+          now=int(time.time())
+          prev=json.loads(base64.b64decode(old['content'])) if old else []
+          keep={(x['Game'],x['Code'].upper()):x for x in prev if x['Expires']>now or (rows['errors'] and not x['Expires'])}
+          for x in rows['items']:
+              assert re.fullmatch('[A-Za-z0-9_-]{5,40}',x['Code'])
+              assert x['Game'] in ('bluearchive','gf2','azur','wuwa','nte','silver')
+              assert re.fullmatch(r'https://(www\.pickupcal\.com/events/[0-9]+/|promiliatools\.com/ko/codes/|couponquest\.net/games/exilium)',x['Source'])
+              keep[x['Game'],x['Code'].upper()]=x
+          result=[keep[k] for k in sorted(keep)]
+          if len(result)>500: raise ValueError('oversize')
+          if result!=prev or not old:
+              data=dict(message='Refresh public redemption codes',branch='main',content=base64.b64encode((json.dumps(result,indent=2)+'\n').encode()).decode())
+              if old: data['sha']=old['sha']
+              api(data)
+          print('RESULT published',len(result))
