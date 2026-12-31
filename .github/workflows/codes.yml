@@ -12,16 +12,16 @@ jobs:
       - shell: python
         run: |
           import urllib.request as u,re
-          for site,path in [('www.pickupcal.com','/'),('www.pickupcal.com','/sitemap.xml'),('www.pickupcal.com','/events/910704/'),('couponquest.net','/games/exilium'),('gametory.kr','/coupon/girls-frontline-2/'),('promiliatools.com','/ko/codes/')]:
+          for url in ['https://www.pickupcal.com/sitemap.xml','https://www.pickupcal.com/','https://www.pickupcal.com/events/910704/','https://promiliatools.com/ko/codes/','https://couponquest.net/games/exilium','https://couponquest.net/games']:
               try:
-                  def get(p):
-                      return u.urlopen(u.Request('https://'+site+p,headers={'User-Agent':'SukjeChecker/1.0 (+https://github.com/profy7535-star/sukje-checker)'}),timeout=10).read(3000000).decode(errors='replace')
-                  try: print('RESULT robots',site,get('/robots.txt')[:350].replace('\n',' '))
-                  except: pass
-                  h=get(path)
-                  print('RESULT',site,path,len(h),len(re.findall('/events/',h)),h[:140].replace('\n',' '))
-                  for key in ['SNOWYTEAPARTY26','2STH8BNCKL','사용 가능한 쿠폰','리딤코드','한국 서버','/events/']:
-                      p=h.find(key)
-                      if p>=0: print('RESULT',key,h[max(0,p-100):p+250].replace('\n',' '))
-                  print('RESULT assets',re.findall(r'<script[^>]*src="([^"]+)"',h)[:5])
-              except Exception as e: print('RESULT',site,str(e))
+                  h=u.urlopen(u.Request(url,headers={'User-Agent':'SukjeChecker/1.0 (+https://github.com/profy7535-star/sukje-checker)'}),timeout=10).read(3000000).decode()
+                  if 'sitemap' in url: print('RESULT',re.findall(r'<loc>(.*?)</loc>',h))
+                  if 'pickupcal' in url:
+                      print('RESULT',re.findall(r'<a href="/events/\d+/">([A-Za-z0-9_]+)</a>',h))
+                      print('RESULT',re.findall(r'[^<>]{0,40}리딤코드[^<>]{0,100}',h)[:6])
+                  if 'promilia' in url:
+                      i=h.index('한국 서버');print('RESULT',h[i-235:i+80],re.findall(r'.{0,55}AZPR1126.{0,55}',h)[:3])
+                  if 'couponquest' in url:
+                      print('RESULT',re.findall(r'href="/games/([^"]+)"[^>]*>[^<]{0,30}(?:명조|아주르|이환|블루 아카이브|실버 팰리스)',h))
+                      print('RESULT',re.findall(r'.{0,40}2STH8BNCKL.{0,75}',h)[:5])
+              except Exception as e: print('RESULT',str(e))
