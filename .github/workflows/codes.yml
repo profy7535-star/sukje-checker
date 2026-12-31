@@ -11,17 +11,82 @@ jobs:
     steps:
       - shell: python
         run: |
-          import urllib.request as u,re
-          for url in ['https://www.pickupcal.com/sitemap.xml','https://www.pickupcal.com/','https://www.pickupcal.com/events/910704/','https://promiliatools.com/ko/codes/','https://couponquest.net/games/exilium','https://couponquest.net/games']:
-              try:
-                  h=u.urlopen(u.Request(url,headers={'User-Agent':'SukjeChecker/1.0 (+https://github.com/profy7535-star/sukje-checker)'}),timeout=10).read(3000000).decode()
-                  if 'sitemap' in url: print('RESULT',re.findall(r'<loc>(.*?)</loc>',h))
-                  if 'pickupcal' in url:
-                      print('RESULT',re.findall(r'<a href="/events/\d+/">([A-Za-z0-9_]+)</a>',h))
-                      print('RESULT',re.findall(r'[^<>]{0,40}리딤코드[^<>]{0,100}',h)[:6])
-                  if 'promilia' in url:
-                      i=h.index('한국 서버');print('RESULT',h[i-235:i+80],re.findall(r'.{0,55}AZPR1126.{0,55}',h)[:3])
-                  if 'couponquest' in url:
-                      print('RESULT',re.findall(r'href="/games/([^"]+)"[^>]*>[^<]{0,30}(?:명조|아주르|이환|블루 아카이브|실버 팰리스)',h))
-                      print('RESULT',re.findall(r'.{0,40}2STH8BNCKL.{0,75}',h)[:5])
-              except Exception as e: print('RESULT',str(e))
+          import re, json, html, datetime as dt, time, urllib.request as u
+          KST=dt.timezone(dt.timedelta(hours=9))
+          now=int(time.time())
+          out={}
+          errors=[]
+          def get(url):
+              req=u.Request(url,headers={'User-Agent':'SukjeChecker/1.0 (+https://github.com/profy7535-star/sukje-checker)'})
+              with u.urlopen(req,timeout=12) as r:
+                  assert r.geturl().split('/')[2]==url.split('/')[2]
+                  return r.read(2000000).decode('utf-8')
+          def stamp(s):
+              if not s: return 0
+              return int(dt.datetime.fromisoformat(s).replace(tzinfo=KST).timestamp())
+          def add(game,code,end,url,start=0):
+              if not re.fullmatch('[A-Za-z0-9_-]{5,40}',code) or not re.search('[A-Za-z]',code): return
+              if start>now or (end and end<=now): return
+              out[(game,code.upper())]=dict(Game=game,Code=code,Expires=end,Source=url)
+          games={'gf2':('exilium','소녀전선2'),'bluearchive':('blue-archive','블루 아카이브'),'wuwa':('wutheringwaves','명조'),'silver':('google-10','실버 팰리스'),'nte':('neverness-to-everness','이환'),'azur':('azurpromilia','아주르 프로밀리아')}
+          def quest(game,slug,title):
+              url='https://couponquest.net/games/'+slug
+              page=get(url)
+              assert title in page and '쿠폰' in page
+              for block in re.findall(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>',page,re.S):
+                  obj=json.loads(block)
+                  if not isinstance(obj,dict) or obj.get('@type')!='ItemList' or not obj.get('name','').startswith(title) or '사용 가능한 쿠폰' not in obj['name']: continue
+                  for x in obj['itemListElement'][:30]:
+                      code=x['name']; desc=x.get('description','')
+                      print('RESULT candidate',game,code[:40],desc[:75])
+                      if game=='azur' or re.search('일본|중국|대만|해외|개별|1회용|선착순|글로벌 전용',desc): continue
+                      end=re.search(r'만료일:\s*(\d{4}-\d\d-\d\d(?: \d\d:\d\d)?)\s*까지',desc)
+                      expiry=stamp(end[1]+(' 23:59' if len(end[1])==10 else ''))+60 if end else 0
+                      if not expiry and '게시' in desc:
+                          date=re.search(r'(\d{4}-\d\d-\d\d) 게시',desc)
+                          if date and now-stamp(date[1])>30*86400: continue
+                      add(game,code,expiry,url)
+          def kr():
+              url='https://promiliatools.com/ko/codes/'
+              page=get(url)
+              assert 'data-regions="KR"' in page
+              for tag in re.findall('<article [^>]*>',page):
+                  a=dict(re.findall(r'data-([a-z-]+)="([^"]*)"',tag))
+                  if 'KR' not in re.split('[, ]',a.get('regions','')) or a.get('status')!='active' or 'code' not in a: continue
+                  end=a.get('expires-at')
+                  add('azur',a['code'],int(dt.datetime.fromisoformat(end).timestamp()) if end else 0,url)
+          def calendar():
+              host='https://www.pickupcal.com'
+              links=set(['/events/926711/','/events/928704/','/events/928705/','/events/928706/'])
+              for path in ['/','/games/bluearchive/','/games/nte/','/games/wuthering/','/games/azurpromilia/','/games/silverpalace/']:
+                  try:
+                      page=get(host+path)
+                      refs=re.findall(r'href="(/events/\d+/)"[^>]*>\s*([a-zA-Z0-9_-]{5,40})\s*</a>',page)
+                      print('RESULT calendar',path,refs[:12])
+                      links.update(url for url,code in refs)
+                  except Exception: errors.append(path)
+                  time.sleep(.4)
+              for path in sorted(links)[:40]:
+                  try:
+                      body=html.unescape(re.sub('<[^>]*>',' ',get(host+path)))
+                      body=' '.join(body.split())
+                      for game,(slug,title) in games.items():
+                          m=re.search(re.escape(title)+r'[^<>]{0,25}?한국\(KR\) 서버의 리딤코드 ‘([A-Za-z0-9_-]{5,40})’([^。]{0,135}?입니다\.)',body)
+                          if not m: continue
+                          dates=re.findall(r'\d{4}년 \d{1,2}월 \d{1,2}일(?: \d\d:\d\d)?',m[2])
+                          def date(s):
+                              return int(dt.datetime.strptime(s,'%Y년 %m월 %d일'+(' %H:%M' if ':' in s else '')).replace(tzinfo=KST).timestamp())
+                          if not dates or ('까지' in m[2] and len(dates)!=2): continue
+                          add(game,m[1],date(dates[1])+(60 if ':' in dates[1] else 86400) if len(dates)>1 else 0,host+path,date(dates[0]))
+                          print('RESULT KR',game,m[1],dates)
+                          break
+                  except Exception: errors.append(path)
+                  time.sleep(.45)
+          for g,args in games.items():
+              try: quest(g,*args)
+              except Exception as e: errors.append(g)
+              time.sleep(.5)
+          for fn in [kr,calendar]:
+              try: fn()
+              except Exception: errors.append(fn.__name__)
+          print('RESULT final',list(out),errors)
