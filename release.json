@@ -1,12 +1,12 @@
 {
-  "tag": "v2027.01.01.5",
-  "previous": "v2027.01.01.4",
-  "fingerprint": "2373e0c1629e353e60092f862c90454e5e16cd7ad1e521b5d2a156c787ade3b7",
-  "blob": "12b2d3826e02c059037eb63500d169f167a51002",
-  "sha256": "eb94a92927b3d2c57ff4cc5e39f6634319a54978dcbd92b3207835b889ba27e4",
-  "exe": "e598669bdc7849a990cb7bafaca46e69e21d6070eac5e6e87bd97f4cc1b71c2b",
+  "tag": "v2027.01.01.6",
+  "previous": "v2027.01.01.5",
+  "fingerprint": "32ac0cf9cccd52d499c8d08490c4f5f975c493ec7ed1404ad4afffaa32ce7ef5",
+  "blob": "e579be563637074db4eb9d96dac420b1d41579ee",
+  "sha256": "d11fa6909c64316499dd7c37ad5ba67e295510faff79982bb48d112d6ee2603f",
+  "exe": "a9ca897555b031908c92cb1a817f8ff7b602bc9a1f849e0ab0c0fa71e4a84230",
   "games": 6,
-  "tasks": 56,
+  "tasks": 58,
   "extras": 2,
-  "changes": "남은 숙제와 개별 스태미나·자원 알림이 발송 직전 자동 갱신 때 취소되던 문제를 수정했습니다. 숙제를 모두 끝내거나 알림을 끄면 해당 예약은 취소됩니다."
+  "changes": "게임을 인식하거나 다른 게임으로 전환하면 해당 카드가 자동으로 펼쳐집니다. 같은 게임을 계속 보는 동안 직접 접은 카드는 접힌 상태로 유지됩니다."
 }
