@@ -1,12 +1,12 @@
 {
-  "tag": "v2027.01.01.2",
-  "previous": "v2027.01.01.1",
-  "fingerprint": "3133d6011ee2358f8e657435e7c665492535d682fc83b2d1ac8c0b436aa9a0a0",
-  "blob": "80c4a2476448aad32738f53979a7189efefc7b8e",
-  "sha256": "1df4f8d76ef32638e14c5a7e90ed31ddf5c1fe6c99d6ff6b6fe27d075637331d",
-  "exe": "37f7840d9d32caf96c735b3a1271509f63d8c1fdda30e6437df7c36d663e0eb5",
+  "tag": "v2027.01.01.3",
+  "previous": "v2027.01.01.2",
+  "fingerprint": "f4dde4e8ec2952bc68cff04545e1fe5398e06e9521579215846e8bbd55e754cd",
+  "blob": "ba346fc01f28ee49bccc8f9924f8bae71541f4f9",
+  "sha256": "324209efa19eeefe5063f7257fcad74217ec7cbefbf99de722ae871f6468fa93",
+  "exe": "da83c9b4abb557579e787b1e4bff030a3ea9eab3f70bffb25cdf07f815bff006",
   "games": 6,
   "tasks": 56,
   "extras": 2,
-  "changes": "PIP 기본 단축키를 Ctrl + X로 변경했습니다. 기존에 저장한 단축키는 유지되며 PIP 설정에서 기본값을 누르면 Ctrl + X로 바뀝니다."
+  "changes": "리딤 코드 전체 새로고침으로 자동 수집을 켠 모든 게임의 수집처를 직접 조회하고, 실패한 곳은 GitHub 목록으로 보완합니다. 진행 중인 치지직·트위치 드롭스와 디스코드 출석 일정을 카드에 표시합니다. 게임 편집의 이벤트 탭에서 검색할 이름과 바로가기 주소를 지정할 수 있습니다."
 }
