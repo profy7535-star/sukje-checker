@@ -1,0 +1,120 @@
+name: Public game events
+on:
+  schedule:
+    - cron: '25 3,9,15,21 * * *' # Korean time 00:25, 06:25, 12:25, 18:25
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/events.yml]
+concurrency: sukje-public-events
+permissions:
+  contents: write
+jobs:
+  events:
+    if: github.repository == 'profy7535-star/sukje-checker'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Discover public event schedules
+        shell: python
+        run: |
+          import re,json,html,time,datetime as dt,urllib.request as u,urllib.error as err
+          KST=dt.timezone(dt.timedelta(hours=9))
+          now=int(time.time())
+          def get(url):
+              req=u.Request(url,headers={'User-Agent':'SukjeChecker/1.0 (+https://github.com/profy7535-star/sukje-checker)'})
+              with u.urlopen(req,timeout=10) as r:
+                  if r.geturl().split('/')[2]!=url.split('/')[2]: raise ValueError('Unexpected host')
+                  return r.read(4000000).decode('utf-8')
+          def text(s):
+              return ' '.join(html.unescape(re.sub('<[^>]*>',' ',s)).split())
+          root='https://raw.githubusercontent.com/profy7535-star/sukje-checker/main/'
+          catalog=json.loads(get(root+'catalog.json'))['Games']
+          names={g['Id']:g['Name'] for g in catalog}
+          try: old=json.loads(get(root+'events.json'))
+          except err.HTTPError as ex:
+              if ex.code!=404: raise
+              old={}
+          games={}
+          out={}
+          def add(g,kind,a,b,ref):
+              if not (0<a<b<=4102444800 and b>now and a<now+45*86400 and b-a<180*86400): return
+              key=(g,kind,a)
+              out[key]=dict(Game=g,Kind=kind,Start=a,End=b,Ref=ref)
+          def stamp(s,end=False):
+              return int(dt.datetime.fromisoformat(s).replace(tzinfo=KST).timestamp())+((60 if ':' in s else 86400) if end else 0)
+          host='https://www.pickupcal.com'
+          pick=dict(bluearchive='bluearchive',nte='nte',wuthering='wuwa',azurpromilia='azur',silverpalace='silver')
+          failed=set()
+          try: paths=set(re.findall(r'/games/([a-z0-9-]+)/</loc>',get(host+'/sitemap.xml')))
+          except Exception: paths=set()
+          paths.update(g[2:] for g in names if g.startswith('p-'))
+          for slug in sorted(set(pick)|paths)[:100]:
+              g=pick.get(slug,'p-'+slug)
+              try:
+                  page=get(host+'/games/'+slug+'/')
+                  assert '한국(KR)' in page and '/events/' in page
+                  name=text(re.search(r'<h1[^>]*>(.*?)</h1>',page,re.S)[1]).split(' 픽업')[0]
+                  games[g]=names.get(g,name)[:100]
+                  links=list(re.finditer(r'href="/events/(\d+)/"',page))
+                  for i,m in enumerate(links):
+                      section=page[m.end():links[i+1].start() if i+1<len(links) else m.end()+1800]
+                      row=text(section[:1800].split('</li>')[0])
+                      dates=re.search(r'한국 시간\s*:?\s*(\d{4}-\d\d-\d\d(?: \d\d:\d\d)?)\s*~\s*(\d{4}-\d\d-\d\d(?: \d\d:\d\d)?)',row)
+                      if not dates: continue
+                      a=stamp(dates[1]); b=stamp(dates[2],True)
+                      if re.search('디스코드|Discord',row,re.I) and re.search('출석|체크인|check.in',row,re.I): add(g,'discord',a,b,m[1])
+                      if re.search(r'드롭스|\bdrops\b',row,re.I) and re.search('치지직|chzzk',row,re.I): add(g,'chzzk',a,b,m[1])
+              except Exception as ex:
+                  failed.add(g)
+                  print('RESULT calendar issue',slug,type(ex).__name__)
+              time.sleep(.35)
+          twitch_ok=False
+          try:
+              data=json.loads(get('https://gist.githubusercontent.com/zarmstrong/72433778ae596815f4c6ff5e1d278cd2/raw/twitch-drops.json'))
+              assert data['indexed_games']
+              byslug={x.get('Quest'):x['Id'] for x in catalog if x.get('Quest')}
+              byslug.update({'wuthering-waves':'wuwa','neverness-to-everness':'nte','silver-palace':'silver','azur-promilia':'azur','girls-frontline-2-exilium':'gf2','blue-archive':'bluearchive','genshin-impact':'p-genshin','honkai-star-rail':'p-hsr','zenless-zone-zero':'p-zzz','arknights-endfield':'p-endfield','goddess-of-victory-nikke':'p-nikke'})
+              def iso(s): return int(dt.datetime.fromisoformat(s.replace('Z','+00:00')).timestamp())
+              titles={x.get('source','').split('/')[-1]:x['game'] for x in data.get('games',[]) if isinstance(x,dict) and x.get('game')}
+              for x in data['indexed_games']:
+                  slug=x['slug']
+                  if not re.fullmatch('[a-z0-9-]{1,140}',slug) or not x.get('starts_at') or not x.get('ends_at') or not x.get('drop_count'): continue
+                  g=byslug.get(slug,'t-'+slug)
+                  games[g]=names.get(g,titles.get(slug,x['game']))[:100]
+                  add(g,'twitch',iso(x['starts_at']),iso(x['ends_at'])+1,slug)
+              twitch_ok=True
+          except Exception as ex: print('RESULT Twitch issue',type(ex).__name__)
+          if not games: raise RuntimeError('No valid provider')
+          previous={x['Id']:x['Name'] for x in old.get('Games',[])}
+          for e in old.get('Events',[]):
+              if e['End']<=now: continue
+              g=e['Game']
+              if (not twitch_ok and e['Kind']=='twitch') or (g in failed and e['Kind']!='twitch'):
+                  games.setdefault(g,previous[g])
+                  out.setdefault((g,e['Kind'],e['Start']),e)
+          result=dict(Games=[dict(Id=g,Name=v) for g,v in sorted(games.items())],Events=[out[k] for k in sorted(out)])
+          print('RESULT events',len(games),len(out),[(g,k,out[g,k,a]['Ref']) for g,k,a in sorted(out) if g in pick.values() or g.startswith('p-')])
+          if len(out)>3000: raise ValueError()
+          with open('public.json','w') as f: json.dump(result,f,ensure_ascii=False,separators=(',',':'))
+      - name: Publish changed events only
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: python
+        run: |
+          import os,base64,json,urllib.request as u,urllib.error,hashlib
+          url='https://api.github.com/repos/'+os.environ['GITHUB_REPOSITORY']+'/contents/events.json'
+          def api(data=None):
+              req=u.Request(url,method='PUT' if data else 'GET',headers={'Authorization':'Bearer '+os.environ['GH_TOKEN'],'Content-Type':'application/json'},data=json.dumps(data).encode() if data else None)
+              with u.urlopen(req,timeout=20) as resp: return json.load(resp)
+          try: old=api()
+          except urllib.error.HTTPError as ex:
+              if ex.code!=404: raise
+              old={}
+          payload=open('public.json','rb').read()
+          digest=hashlib.sha1(b'blob '+str(len(payload)).encode()+b'\0'+payload).hexdigest()
+          if digest!=old.get('sha'):
+              data=dict(message='Refresh public game events',branch='main',content=base64.b64encode(payload).decode())
+              if old: data['sha']=old['sha']
+              api(data)
+          print('RESULT events published',len(payload))
