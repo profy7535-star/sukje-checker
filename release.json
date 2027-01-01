@@ -1,12 +1,12 @@
 {
-  "tag": "v2027.01.01.3",
-  "previous": "v2027.01.01.2",
-  "fingerprint": "f4dde4e8ec2952bc68cff04545e1fe5398e06e9521579215846e8bbd55e754cd",
-  "blob": "ba346fc01f28ee49bccc8f9924f8bae71541f4f9",
-  "sha256": "324209efa19eeefe5063f7257fcad74217ec7cbefbf99de722ae871f6468fa93",
-  "exe": "da83c9b4abb557579e787b1e4bff030a3ea9eab3f70bffb25cdf07f815bff006",
+  "tag": "v2027.01.01.4",
+  "previous": "v2027.01.01.3",
+  "fingerprint": "0d2278cf6ed907f4d255f712dcb6763af998a05c22fa309dcb17e0abb55e7f2c",
+  "blob": "4e02a1894c539f0a08eefbede9860dff0f2901f9",
+  "sha256": "d1b80f84927172fc50b0d13248c2ffea507dbd71560c52dce74f88935c121e70",
+  "exe": "9f8da5110e58bfc9c8af47fb130c44997e0df5967ff35e62c6c2f58e98c6ee81",
   "games": 6,
   "tasks": 56,
   "extras": 2,
-  "changes": "리딤 코드 전체 새로고침으로 자동 수집을 켠 모든 게임의 수집처를 직접 조회하고, 실패한 곳은 GitHub 목록으로 보완합니다. 진행 중인 치지직·트위치 드롭스와 디스코드 출석 일정을 카드에 표시합니다. 게임 편집의 이벤트 탭에서 검색할 이름과 바로가기 주소를 지정할 수 있습니다."
+  "changes": "게임 카드에서 드롭스와 디스코드 출석을 계정별로 체크할 수 있습니다. 디스코드 출석 체크는 게임의 일일 초기화 시각에 풀립니다. 접힌 카드에는 이벤트 완료 수가 표시됩니다. 이벤트를 우클릭해 삭제한 뒤 행사 기간 중에 ⋯ → 삭제한 이벤트 복원에서 되돌릴 수 있습니다."
 }
