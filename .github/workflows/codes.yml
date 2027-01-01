@@ -118,6 +118,7 @@ jobs:
               if ex.code!=404: raise
               prev={}
           stamps=prev.get('Checked',{})
+          quest_paths={g:s for g,(s,t) in games.items() if s and g!='azur'}
           byslug={s:g for g,(s,t) in games.items() if s}
           retry=prev.get('Retry',{})
           checked=prev.get('Fetched',{})
@@ -136,6 +137,7 @@ jobs:
               if g=='azur': continue
               names.setdefault(g,title)
               sources.setdefault(g,set()).add('quest')
+              quest_paths.setdefault(g,slug)
               date=re.search(r'최근 업데이트\s*(\d{4}-\d\d-\d\d \d\d:\d\d)',clean(directory[m.end():m.end()+1200])+' ')
               version=date[1] if date else 'unknown'
               last=checked.get(slug,0)
@@ -165,7 +167,7 @@ jobs:
               if 'couponquest.net/' in x['Source'] or errors:
                   if (not x['Expires'] and now-checked.get(x['Source'].split('/')[-1],now)<10*86400) or x['Expires']>now:
                       out.setdefault((x['Game'],x['Code'].upper(),x['Source']),x)
-          catalog=dict(Games=[dict(Id=g,Name=t,Pending=g in pending,Sources=sorted(sources[g])) for g,t in sorted(names.items()) if sources[g]],Items=[out[k] for k in sorted(out)],Checked=stamps,Retry=retry,Fetched=checked)
+          catalog=dict(Games=[dict(Id=g,Name=t,Quest=quest_paths.get(g,''),Pending=g in pending,Sources=sorted(sources[g])) for g,t in sorted(names.items()) if sources[g]],Items=[out[k] for k in sorted(out)],Checked=stamps,Retry=retry,Fetched=checked)
           with open('catalog.json','w') as f: json.dump(catalog,f,ensure_ascii=False,separators=(',',':'),sort_keys=True)
           print('RESULT catalog',len(catalog['Games']),len(out),len(stamps),errors[:10])
           out={k:x for k,x in out.items() if x['Game'] in legacy and ('couponquest.net/' not in x['Source'] or x['Game']=='gf2')}
