@@ -1,12 +1,12 @@
 {
-  "tag": "v2027.01.02",
-  "previous": "v2027.01.01.7",
-  "fingerprint": "f8b8688e2f327cbd9199accefdc65988019dd57bc8c7b83e7d2653404420b053",
-  "blob": "92ec1c02b35230d573c29fa8fdc72c7687c3493b",
-  "sha256": "ba1e1d1f3d282565b4b14cb73c52d376dbbf233d9bc0e7e681ad60a4f44c9a35",
-  "exe": "7722ad100eea76b055f2f1f3d779077a6ecfe62d171d02664429d11870862241",
+  "tag": "v2027.01.02.1",
+  "previous": "v2027.01.02",
+  "fingerprint": "7ffb2bbe017a5d54ef1c0127125cd48fdd6ee3acd58760c83bccb81e755320dd",
+  "blob": "c0aa1909fb3e34ec476570e381b4c28ce43fe6d3",
+  "sha256": "8524cc16e639e417222b79d5343e80d772aa860367c40754f0f30328a59a2544",
+  "exe": "d7fcae34463cacfc6be477fecc3bf0c66100a654b8c8c7d6439e9146f61845a4",
   "games": 6,
   "tasks": 58,
-  "extras": 2,
-  "changes": "자원 추가와 편집에서 회복 속도를 두 가지 방식으로 입력할 수 있습니다. ‘시간당 회복량’을 선택하고 분·시간·일 단위와 회복량을 입력하면 1당 회복 시간을 자동으로 계산합니다."
+  "extras": 3,
+  "changes": "자원 추가와 편집에서 ‘정각마다 한 칸씩’을 선택할 수 있습니다. 매시 정각에 한 시간분이 쌓이며 일일 수령 체크와 자원 잔량을 따로 관리할 수 있습니다."
 }
